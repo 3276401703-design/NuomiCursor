@@ -1,0 +1,62 @@
+<style>
+html,body{width:100%;height:100%;min-height:0!important;margin:0!important;overflow:hidden!important;background:transparent!important}
+body{display:flex!important}
+header,.dock,.top,.hint{display:none!important}
+main{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:0!important;overflow:hidden!important;background:transparent!important;isolation:isolate}
+#stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:none!important}
+#stage.live{cursor:default!important}
+</style>
+<script>
+(()=>{
+ const stage=document.getElementById('stage');
+ stage.setPointerCapture=()=>{};
+ stage.releasePointerCapture=()=>{};
+ const native=window.chrome?.webview;
+ if(native){
+   native.addEventListener('message',({data})=>{
+     if(typeof data==='boolean'){window.__desktopPaused=!data;return;}
+     if(!Array.isArray(data)||data.length!==9)return;
+     const [x,y,mask,wheel,item,ix,iy,iw,ih]=data;
+     const d=window.devicePixelRatio||1;
+     window.__desktopUpdate(x/d,y/d,mask,wheel,item,ix/d,iy/d,iw/d,ih/d);
+   });
+   // Request the next sample in time for the following animation frame.
+   function nextFrame(){
+     native.postMessage('f');
+     requestAnimationFrame(nextFrame);
+   }
+   requestAnimationFrame(nextFrame);
+ }
+ let buttons=0,lastX=0,lastY=0,hasPoint=false;
+ const fire=(type,x,y,button,mask)=>stage.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,screenX:x,screenY:y,button,buttons:mask,pressure:mask?.5:0}));
+ let press=null,click=null;
+ window.__desktopUpdate=(x,y,next,wheel,item,ix,iy,iw,ih)=>{
+   const now=performance.now();
+   if((next&1)&&!(buttons&1))press={x,y};
+   // This is the system drag visual, not an inferred click on a file.
+   window.__icon=(item&&(next&1)&&iw>0&&ih>0)?{x:ix,y:iy,w:iw,h:ih}:null;
+   const box=stage.getBoundingClientRect();
+   x=Math.max(0,Math.min(box.width,x));y=Math.max(0,Math.min(box.height,y));
+   const changed=next^buttons;
+   if(!hasPoint||Math.abs(x-lastX)+Math.abs(y-lastY)>.01||changed){
+     if(changed&&next===3&&buttons!==3){
+       const second=(changed&2)?2:0;
+       fire('pointermove',x,y,second,next);
+     } else fire('pointermove',x,y,-1,next);
+   }
+   if(press&&Math.hypot(x-press.x,y-press.y)>5)click=null;
+   if(changed&1){ if(next&1)fire('pointerdown',x,y,0,next); else fire('pointerup',x,y,0,next); }
+   if(changed&2){ if(next&2)fire('pointerdown',x,y,2,next); else fire('pointerup',x,y,2,next); }
+   if(wheel)stage.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:x,clientY:y,deltaY:wheel,deltaMode:0}));
+   if(changed&1){
+     if(next&1){
+       if(click&&now-click.at<450&&Math.hypot(x-click.x,y-click.y)<6){
+         stage.dispatchEvent(new MouseEvent('dblclick',{clientX:x,clientY:y,bubbles:true}));
+         click=null;
+       }else click={x,y,at:now};
+     }else {press=null;}
+   }
+   buttons=next;lastX=x;lastY=y;hasPoint=true;
+ };
+})();
+</script>

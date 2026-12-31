@@ -1,0 +1,7 @@
+/native/build/
+/native/profile/
+/native/desktop.html
+/native/*.obj
+/native/*.res
+/native/*.exe
+/native/*.log
