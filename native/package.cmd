@@ -8,4 +8,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File sdk.ps1 || exit /b 1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File page.ps1 || exit /b 1
 if not exist "..\dist" mkdir "..\dist"
 rc /nologo /fo portable.res portable.rc || exit /b 1
-cl /DNUOMI_PORTABLE /Ibuild\native\include /nologo /std:c++20 /utf-8 /EHsc /O2 /MT /DUNICODE /D_UNICODE cat.cpp portable.res /Fe:..\dist\Nuomi.exe /link /SUBSYSTEM:WINDOWS shell32.lib advapi32.lib user32.lib oleacc.lib gdi32.lib ole32.lib oleaut32.lib dcomp.lib dwmapi.lib shlwapi.lib version.lib build\native\x64\WebView2LoaderStatic.lib
+cl /DNUOMI_PORTABLE /Ibuild\native\include /nologo /std:c++20 /utf-8 /EHsc /O2 /MT /DUNICODE /D_UNICODE cat.cpp portable.res /Fe:..\dist\Nuomi.exe /link /MANIFEST:EMBED /SUBSYSTEM:WINDOWS shell32.lib advapi32.lib user32.lib oleacc.lib gdi32.lib ole32.lib oleaut32.lib dcomp.lib dwmapi.lib shlwapi.lib version.lib build\native\x64\WebView2LoaderStatic.lib

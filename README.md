@@ -1,12 +1,20 @@
 # 糯米 · Windows 桌面猫咪指针
 
-[下载单文件版 Nuomi.exe](dist/Nuomi.exe) 后双击启动。运行时再次双击，选择“是”退出并恢复原来的系统箭头。按 F9 暂时隐藏或显示，按 Ctrl+Shift+Q 退出。手动隐藏时再次打开程序可恢复显示。
+糯米会跟着毛线球跑。拖动真实文件时，猫咪会用前爪推着文件图标，转弯和停下时保留一点惯性。
+
+**[下载 Windows x64 安装包](https://github.com/3276401703-design/NuomiCursor/releases/latest/download/Nuomi-Setup-x64.exe)**　·　[免安装版](https://github.com/3276401703-design/NuomiCursor/releases/latest/download/Nuomi.exe)　·　[历史版本](https://github.com/3276401703-design/NuomiCursor/releases)
+
+## 使用
+
+1. 运行 Nuomi-Setup-x64.exe，点击安装。完成时默认勾选「立即启动糯米」。缺少 WebView2 时，安装程序将通过微软官方引导程序联网补装。
+2. 双击桌面或开始菜单里的「糯米」，在同一面板中选择「启动糯米」或「恢复系统鼠标」。关闭面板会保留当前状态。免安装版双击 Nuomi.exe 即可打开面板。
+3. 按 F9 临时隐藏或显示。按 Ctrl + Shift + Q 退出并恢复原指针。要卸载时，先关闭控制面板，再从 Windows 设置的应用列表卸载糯米。
 
 ## 兼容性
 
 面向 Windows 10/11 x64，使用 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和支持 WebGL 2 的图形环境。已实机验证 Windows 11 x64、125% 缩放、165 Hz。Windows 10、混合 DPI 多屏和其他显卡尚待验证。实际绘制速度受屏幕刷新率、显卡及系统负载影响。
 
-只需分发 dist\Nuomi.exe。WebView2 缓存和运行日志保存在 %LOCALAPPDATA%\NuomiCursor。退出后可直接移除程序。命令行参数 --show 启动或显示，--quit 退出并恢复指针。
+安装目录为 %LOCALAPPDATA%\Programs\NuomiCursor。WebView2 缓存和运行日志保存在 %LOCALAPPDATA%\NuomiCursor，卸载后可手动清理。命令行参数 --show 启动或显示，--quit 退出并恢复指针。
 
 ## 真实文件跟随
 
@@ -16,7 +24,7 @@
 
 ## 开发
 
-安装 Visual Studio 2022 的 C++ 桌面开发组件和 Windows SDK。运行 native\package.cmd 构建单文件版，或运行 native\build.cmd 构建开发版。首次构建通过 NuGet 下载并校验 WebView2 SDK。native\page.ps1 从 assets\pet.html、bridge.html 和 follow.js 生成桌面页面。惯性参数位于 native\mirror.h。
+安装 Visual Studio 2022 的 C++ 桌面开发组件和 Windows SDK。使用 PowerShell 7 执行 native\installer.ps1 构建安装包和单文件版。构建脚本会校验 NSIS 工具包的 SHA-256 和微软 WebView2 引导程序的数字签名。仅构建单文件版可运行 native\package.cmd，开发版使用 native\build.cmd。首次构建通过 NuGet 下载并校验 WebView2 SDK。native\page.ps1 从 assets\pet.html、bridge.html 和 follow.js 生成桌面页面。惯性参数位于 native\mirror.h。
 
 按住文件约 215 毫秒后开始异步识别桌面或资源管理器里的文件项。猫靠近后双爪支撑，后腿在受力时交替蹬地。后腿独立步态位于 native\follow.js，前爪位置由原模型控制。
 

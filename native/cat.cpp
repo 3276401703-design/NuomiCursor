@@ -12,6 +12,7 @@ using namespace Microsoft::WRL;
 #include "portable.h"
 #endif
 #include "cursor.h"
+#include "panel.h"
 #include "shell.h"
 #include "mirror.h"
 #include "bench.h"
@@ -294,21 +295,34 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int){
  if(wcsncmp(args,L"--cursor ",9)==0)return cursorMain(wcstoul(args+9,nullptr,10));
  bench=!wcsncmp(args,L"--bench",7);
  debugDrag=!wcsncmp(args,L"--test",6);
- if(!wcscmp(args,L"--quit")){
-  if(HWND other=FindWindowW(L"NuomiDesktopHTML",L"糯米"))PostMessageW(other,WM_CLOSE,0,0);
+#ifdef NUOMI_PORTABLE
+ if(!wcscmp(args,L"--check-runtime")){
+  LPWSTR ver=nullptr;
+  HRESULT result=GetAvailableCoreWebView2BrowserVersionString(nullptr,&ver);
+  CoTaskMemFree(ver);
+  return SUCCEEDED(result)?0:1;
+ }
+#endif
+ int action=!*args?panel::choose(instance):!wcscmp(args,L"--quit")?panel::restore:panel::start;
+ if(action==IDCANCEL)return 0;
+ if(action==panel::restore){
+  if(HWND other=panel::running()){
+   DWORD pid=0;GetWindowThreadProcessId(other,&pid);
+   HANDLE process=OpenProcess(SYNCHRONIZE,FALSE,pid);
+   PostMessageW(other,WM_CLOSE,0,0);
+   if(process){
+    DWORD wait=WaitForSingleObject(process,4000);CloseHandle(process);
+    if(wait!=WAIT_OBJECT_0)return 2;
+   }
+  }
   return 0;
  }
  HANDLE single=CreateMutex(nullptr,FALSE,L"Local\\NuomiDesktopHtmlV1");
  if(!single)return 1;
  if(GetLastError()==ERROR_ALREADY_EXISTS){
-  HWND other=FindWindowW(L"NuomiDesktopHTML",L"糯米");
+  HWND other=panel::running();
   if(!other||bench||debugDrag)return 0;
-  if(!IsWindowVisible(other)||!wcscmp(args,L"--show")){
-   PostMessageW(other,WM_APP+13,0,0);
-  }else if(MessageBoxW(nullptr,L"糯米正在运行。要退出并恢复原来的鼠标指针吗？\n\n选择“否”继续使用。F9 可以暂时隐藏糯米。",
-    L"糯米 · 鼠标指针",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)==IDYES){
-   if(FindWindowW(L"NuomiDesktopHTML",L"糯米")==other)PostMessageW(other,WM_CLOSE,0,0);
-  }
+  PostMessageW(other,WM_APP+13,0,0);
   return 0;
  }
 #ifdef NUOMI_PORTABLE
